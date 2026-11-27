@@ -1,0 +1,130 @@
+<div class="profile-page">
+  <div class="container">
+    <div class="profile-card animate-fade-in-up">
+
+      <!-- Header -->
+      <div class="profile-header">
+        <div class="avatar-section">
+          <div class="avatar-large" *ngIf="!avatarImageUrl">
+            {{ user?.name?.charAt(0)?.toUpperCase() || '?' }}
+          </div>
+          <img *ngIf="avatarImageUrl"
+               [src]="avatarImageUrl"
+               class="avatar-large avatar-img"
+               alt="Profile avatar"
+               (error)="onAvatarError()">
+          <button class="avatar-upload-btn"
+                  *ngIf="isSeller"
+                  (click)="avatarInput.click()"
+                  [disabled]="isUploadingAvatar"
+                  title="Change avatar">
+            {{ isUploadingAvatar ? '⏳' : '📷' }}
+          </button>
+          <input #avatarInput type="file" accept="image/*" (change)="onAvatarSelect($event)" hidden>
+        </div>
+
+        <div class="profile-info">
+          <h1>{{ user?.name }}</h1>
+          <p class="profile-username">&#64;{{ user?.username }}</p>
+          <span class="role-badge" [class.seller]="user?.role === 'SELLER'">
+            {{ user?.role }}
+          </span>
+        </div>
+
+        <button class="btn-edit" (click)="enableEditing()" *ngIf="!isEditing">
+          ✏️ Edit Profile
+        </button>
+        <button class="btn-cancel" (click)="cancelEditing()" *ngIf="isEditing">
+          ✕ Cancel
+        </button>
+      </div>
+
+      <!-- View Mode -->
+      <div class="info-grid" *ngIf="!isEditing">
+        <div class="info-item">
+          <span class="info-label">Full Name</span>
+          <span class="info-value">{{ user?.name || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Username</span>
+          <span class="info-value">&#64;{{ user?.username || '—' }}</span>
+        </div>
+        <div class="info-item full-width">
+          <span class="info-label">Email</span>
+          <span class="info-value">{{ user?.email || '—' }}</span>
+        </div>
+      </div>
+
+      <!-- Edit Mode -->
+      <form [formGroup]="profileForm" (ngSubmit)="requestConfirm()" *ngIf="isEditing" class="edit-form animate-fade-in">
+        <div class="form-row">
+          <div class="form-field">
+            <label for="name">Full Name</label>
+            <input id="name" type="text" formControlName="name" placeholder="Your full name">
+          </div>
+          <div class="form-field">
+            <label for="username">Username</label>
+            <input id="username" type="text" formControlName="username" placeholder="Your username">
+            <div class="error-message" *ngIf="profileForm.get('username')?.touched && profileForm.get('username')?.hasError('minlength')">
+              Username must be at least 3 characters
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email" placeholder="Your email address">
+          <div class="error-message" *ngIf="profileForm.get('email')?.touched && profileForm.get('email')?.hasError('email')">
+            Please enter a valid email
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" [disabled]="profileForm.invalid">
+            💾 Save Changes
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal-overlay animate-fade-in" *ngIf="showConfirmModal" (click)="showConfirmModal = false">
+  <div class="modal-card animate-fade-in-up" (click)="$event.stopPropagation()">
+    <div class="modal-icon">✏️</div>
+    <h2 class="modal-title">Confirm Changes</h2>
+    <p class="modal-text">Are you sure you want to update your profile? This will change your account information.</p>
+
+    <div class="modal-changes">
+      <div class="change-row" *ngIf="profileForm.get('name')?.value !== user?.name">
+        <span class="change-label">Name</span>
+        <span class="change-old">{{ user?.name }}</span>
+        <span class="change-arrow">→</span>
+        <span class="change-new">{{ profileForm.get('name')?.value }}</span>
+      </div>
+      <div class="change-row" *ngIf="profileForm.get('username')?.value !== user?.username">
+        <span class="change-label">Username</span>
+        <span class="change-old">&#64;{{ user?.username }}</span>
+        <span class="change-arrow">→</span>
+        <span class="change-new">&#64;{{ profileForm.get('username')?.value }}</span>
+      </div>
+      <div class="change-row" *ngIf="profileForm.get('email')?.value !== user?.email">
+        <span class="change-label">Email</span>
+        <span class="change-old">{{ user?.email }}</span>
+        <span class="change-arrow">→</span>
+        <span class="change-new">{{ profileForm.get('email')?.value }}</span>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" (click)="showConfirmModal = false" [disabled]="isLoading">
+        Cancel
+      </button>
+      <button class="btn-primary" (click)="onSubmit()" [disabled]="isLoading">
+        {{ isLoading ? 'Saving...' : '✓ Confirm Update' }}
+      </button>
+    </div>
+  </div>
+</div>

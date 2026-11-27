@@ -1,0 +1,46 @@
+
+services:
+  jenkins-master:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: buy01-jenkins-master
+    restart: unless-stopped
+    user: root
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    environment:
+      JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
+      DOCKER_HOST: "unix:///run/podman/podman.sock"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /run/user/65348/podman/podman.sock:/run/podman/podman.sock
+      - ../:/var/jenkins_workspace/buy-01:ro
+    networks:
+      - jenkins-net
+
+  jenkins-agent:
+    image: jenkins/inbound-agent:latest-jdk21
+    container_name: buy01-jenkins-agent
+    restart: unless-stopped
+    user: root
+    environment:
+      JENKINS_URL: "http://jenkins-master:8080"
+      JENKINS_AGENT_NAME: "build-agent-1"
+      DOCKER_HOST: "unix:///run/podman/podman.sock"
+    volumes:
+      - jenkins_agent_workdir:/home/jenkins/agent
+      - /run/user/65348/podman/podman.sock:/run/podman/podman.sock
+    networks:
+      - jenkins-net
+    depends_on:
+      - jenkins-master
+
+volumes:
+  jenkins_home:
+  jenkins_agent_workdir:
+
+networks:
+  jenkins-net:
+    driver: bridge

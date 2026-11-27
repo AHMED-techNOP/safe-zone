@@ -1,0 +1,62 @@
+<mat-toolbar class="navbar glass">
+  <div class="navbar-container">
+    <!-- Logo -->
+    <a routerLink="/products" class="logo">
+      <mat-icon class="logo-icon-mat">shopping_cart</mat-icon>
+      <span class="logo-text gradient-text">Buy-01</span>
+    </a>
+
+    <!-- Nav Links -->
+    <div class="nav-links">
+      <a mat-button routerLink="/products" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}" class="nav-btn">
+        <mat-icon>inventory_2</mat-icon>
+        <span class="nav-label">Products</span>
+      </a>
+
+      <ng-container *ngIf="authService.isSeller()">
+        <a mat-button routerLink="/dashboard" routerLinkActive="active-link" class="nav-btn">
+          <mat-icon>bar_chart</mat-icon>
+          <span class="nav-label">Dashboard</span>
+        </a>
+        <a mat-button routerLink="/media" routerLinkActive="active-link" class="nav-btn">
+          <mat-icon>photo_library</mat-icon>
+          <span class="nav-label">Media</span>
+        </a>
+      </ng-container>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="nav-actions">
+      <!-- Logged In -->
+      <ng-container *ngIf="authService.isLoggedIn(); else authButtons">
+        <button mat-button [matMenuTriggerFor]="userMenu" class="user-menu-btn">
+          <img *ngIf="avatarUrl" [src]="avatarUrl" class="user-avatar-img" alt="Avatar">
+          <div class="user-avatar-initials" *ngIf="!avatarUrl">
+            {{ currentUser?.name?.charAt(0)?.toUpperCase() || '?' }}
+          </div>
+          <span class="role-chip" [class.seller]="authService.isSeller()">
+            {{ authService.isSeller() ? 'SELLER' : 'CLIENT' }}
+          </span>
+          <mat-icon>arrow_drop_down</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu" class="user-dropdown">
+          <a mat-menu-item routerLink="/profile">
+            <mat-icon>account_circle</mat-icon>
+            Profile
+          </a>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()" class="logout-item">
+            <mat-icon>logout</mat-icon>
+            Logout
+          </button>
+        </mat-menu>
+      </ng-container>
+
+      <ng-template #authButtons>
+        <a mat-stroked-button routerLink="/login" class="auth-btn">Sign In</a>
+        <a mat-raised-button color="primary" routerLink="/register" class="auth-btn">Sign Up</a>
+      </ng-template>
+    </div>
+  </div>
+</mat-toolbar>

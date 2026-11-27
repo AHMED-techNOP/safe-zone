@@ -1,0 +1,130 @@
+version: '3.8'
+
+services:
+  # ===== INFRASTRUCTURE =====
+  mongodb:
+    image: mongo:7.0
+    container_name: buy01-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - buy01-network
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: buy01-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - buy01-network
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: buy01-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - buy01-network
+
+  # ===== MICROSERVICES =====
+  discovery-service:
+    build: ./backend/discovery-service
+    container_name: buy01-discovery
+    ports:
+      - "8761:8761"
+    networks:
+      - buy01-network
+
+  api-gateway:
+    build: ./backend/api-gateway
+    container_name: buy01-gateway
+    ports:
+      - "8443:8443"
+    depends_on:
+      - discovery-service
+    environment:
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    networks:
+      - buy01-network
+
+  user-service:
+    build: ./backend/user-service
+    container_name: buy01-user-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - discovery-service
+      - mongodb
+      - kafka
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/buy01_users
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    networks:
+      - buy01-network
+
+  product-service:
+    build: ./backend/product-service
+    container_name: buy01-product-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - discovery-service
+      - mongodb
+      - kafka
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/buy01_products
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    networks:
+      - buy01-network
+
+  media-service:
+    build: ./backend/media-service
+    container_name: buy01-media-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - discovery-service
+      - mongodb
+      - kafka
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/buy01_media
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    volumes:
+      - media_uploads:/app/uploads
+    networks:
+      - buy01-network
+
+  # ===== FRONTEND =====
+  frontend:
+    build: ./frontend
+    container_name: buy01-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - buy01-network
+
+volumes:
+  mongodb_data:
+  media_uploads:
+
+networks:
+  buy01-network:
+    driver: bridge

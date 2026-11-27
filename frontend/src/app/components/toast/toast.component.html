@@ -1,0 +1,21 @@
+<div class="notification-stack">
+  <div
+    *ngFor="let item of notifications; trackBy: trackByUid"
+    class="notification-card animate-slide-in"
+    [class.success]="item.kind === 'success'"
+    [class.error]="item.kind === 'error'"
+    [class.warning]="item.kind === 'warning'"
+    [class.info]="item.kind === 'info'"
+  >
+    <span class="notification-icon">
+      <ng-container [ngSwitch]="item.kind">
+        <span *ngSwitchCase="'success'">✅</span>
+        <span *ngSwitchCase="'error'">❌</span>
+        <span *ngSwitchCase="'warning'">⚠️</span>
+        <span *ngSwitchCase="'info'">ℹ️</span>
+      </ng-container>
+    </span>
+    <span class="notification-text">{{ item.text }}</span>
+    <button class="notification-close" (click)="dismiss(item.uid)">✕</button>
+  </div>
+</div>

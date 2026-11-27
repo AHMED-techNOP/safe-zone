@@ -1,0 +1,21 @@
+<div class="error-page animate-fade-in">
+  <div class="error-content">
+    <div class="error-code gradient-text">{{ code }}</div>
+    <div class="error-icon">
+      <mat-icon class="big-icon">search_off</mat-icon>
+    </div>
+    <h1 class="error-title">{{ title }}</h1>
+    <p class="error-message">{{ message }}</p>
+    <div class="error-actions" *ngIf="showBack">
+      <button mat-raised-button color="primary" (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Products
+      </button>
+    </div>
+  </div>
+
+  <div class="error-decoration">
+    <div class="deco-circle c1"></div>
+    <div class="deco-circle c2"></div>
+  </div>
+</div>

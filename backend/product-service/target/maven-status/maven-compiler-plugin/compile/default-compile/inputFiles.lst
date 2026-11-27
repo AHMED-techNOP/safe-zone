@@ -1,0 +1,13 @@
+/Users/mac/Desktop/buy-01/backend/product-service/src/main/java/com/buy01/productservice/ProductServiceApplication.java
+/Users/mac/Desktop/buy-01/backend/product-service/src/main/java/com/buy01/productservice/config/GlobalExceptionHandler.java
+/Users/mac/Desktop/buy-01/backend/product-service/src/main/java/com/buy01/productservice/config/KafkaConfig.java
+/Users/mac/Desktop/buy-01/backend/product-service/src/main/java/com/buy01/productservice/config/SecurityConfig.java
+/Users/mac/Desktop/buy-01/backend/product-service/src/main/java/com/buy01/productservice/controller/ProductController.java
+/Users/mac/Desktop/buy-01/backend/product-service/src/main/java/com/buy01/productservice/dto/ProductRequest.java
+/Users/mac/Desktop/buy-01/backend/product-service/src/main/java/com/buy01/productservice/dto/ProductResponse.java
+/Users/mac/Desktop/buy-01/backend/product-service/src/main/java/com/buy01/productservice/exception/NotAuthenticatedException.java
+/Users/mac/Desktop/buy-01/backend/product-service/src/main/java/com/buy01/productservice/exception/OwnershipViolationException.java
+/Users/mac/Desktop/buy-01/backend/product-service/src/main/java/com/buy01/productservice/exception/ProductNotFoundException.java
+/Users/mac/Desktop/buy-01/backend/product-service/src/main/java/com/buy01/productservice/model/Product.java
+/Users/mac/Desktop/buy-01/backend/product-service/src/main/java/com/buy01/productservice/repository/ProductRepository.java
+/Users/mac/Desktop/buy-01/backend/product-service/src/main/java/com/buy01/productservice/service/ProductService.java

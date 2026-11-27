@@ -1,0 +1,55 @@
+<div class="auth-page">
+  <div class="auth-container animate-fade-in-up">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <mat-icon class="logo-mat-icon">shopping_cart</mat-icon>
+      </div>
+      <h1 class="gradient-text">Welcome Back</h1>
+      <p>Sign in to your account</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+
+      <mat-form-field appearance="outline" class="mat-field-full">
+        <mat-label>Username</mat-label>
+        <input matInput formControlName="username" placeholder="Enter your username" autocomplete="username">
+        <mat-icon matPrefix>person_outline</mat-icon>
+        <mat-error *ngIf="loginForm.get('username')?.hasError('required')">
+          Username is required
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="mat-field-full">
+        <mat-label>Password</mat-label>
+        <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" placeholder="Enter your password" autocomplete="current-password">
+        <mat-icon matPrefix>lock_outline</mat-icon>
+        <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
+          <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+          Password is required
+        </mat-error>
+      </mat-form-field>
+
+      <div class="error-banner" *ngIf="errorMessage">
+        <mat-icon>error_outline</mat-icon>
+        {{ errorMessage }}
+      </div>
+
+      <button mat-raised-button color="primary" type="submit" class="submit-btn" [disabled]="loginForm.invalid || isLoading">
+        <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
+        <span *ngIf="!isLoading">Sign In</span>
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Don't have an account? <a routerLink="/register">Sign Up</a>
+    </p>
+  </div>
+
+  <div class="auth-decoration">
+    <div class="decoration-circle c1"></div>
+    <div class="decoration-circle c2"></div>
+    <div class="decoration-circle c3"></div>
+  </div>
+</div>

@@ -1,0 +1,191 @@
+<div class="dashboard-page">
+      <div class="container">
+        <div class="dashboard-header animate-fade-in-up">
+          <div>
+            <h1 class="gradient-text">Seller Dashboard</h1>
+            <p class="page-subtitle">Manage your products and inventory</p>
+          </div>
+          <button class="btn-primary" (click)="showForm = !showForm">
+            {{ showForm ? '✕ Cancel' : '+ New Product' }}
+          </button>
+        </div>
+
+        <!-- Product Form -->
+        <div class="product-form-card animate-fade-in-up" *ngIf="showForm">
+          <h2>{{ editingProduct ? 'Edit Product' : 'Create New Product' }}</h2>
+          <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+            <div class="form-row">
+              <div class="form-field">
+                <label for="name">Product Name</label>
+                <input id="name" type="text" formControlName="name" placeholder="Enter product name">
+                <div class="error-message" *ngIf="productForm.get('name')?.touched && productForm.get('name')?.hasError('required')">
+                  Product name is required
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="price">Price ($)</label>
+                <input id="price" type="number" formControlName="price" placeholder="0.00" step="0.01">
+                <div class="error-message" *ngIf="productForm.get('price')?.touched && productForm.get('price')?.hasError('min')">
+                  Price must be greater than 0
+                </div>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="description">Description</label>
+              <textarea id="description" formControlName="description" placeholder="Describe your product..."></textarea>
+              <div class="error-message" *ngIf="productForm.get('description')?.touched && productForm.get('description')?.hasError('required')">
+                Description is required
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="quantity">Quantity</label>
+              <input id="quantity" type="number" formControlName="quantity" placeholder="0">
+              <div class="error-message" *ngIf="productForm.get('quantity')?.touched && productForm.get('quantity')?.hasError('min')">
+                Quantity must be 0 or greater
+              </div>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="form-field">
+              <label>Product Images</label>
+
+              <!-- Existing Images (when editing) -->
+              <div class="image-previews" *ngIf="existingImages.length > 0">
+                <div class="preview-item existing" *ngFor="let img of existingImages">
+                  <img [src]="getImageUrl(img.id)" [alt]="img.originalFilename" (error)="onImageError($event)">
+                  <button type="button" class="preview-remove" (click)="removeExistingImage(img)">✕</button>
+                  <span class="preview-name">{{ img.originalFilename }}</span>
+                </div>
+              </div>
+
+              <div class="upload-zone" (dragover)="onDragOver($event)" (drop)="onDrop($event)"
+                   (click)="fileInput.click()">
+                <input #fileInput type="file" accept="image/*" (change)="onFileSelect($event)" hidden multiple>
+                <div class="upload-content">
+                  <span class="upload-icon">📸</span>
+                  <p>Drag & drop images here or <span class="upload-link">browse</span></p>
+                  <p class="upload-hint">Max 2MB per image. JPEG, PNG, GIF, WebP accepted.</p>
+                </div>
+              </div>
+
+              <!-- New Image Previews -->
+              <div class="image-previews" *ngIf="selectedFiles.length > 0">
+                <div class="preview-item" *ngFor="let file of selectedFiles; let i = index">
+                  <img [src]="filePreviews[i]" [alt]="file.name">
+                  <button type="button" class="preview-remove" (click)="removeFile(i)">✕</button>
+                  <span class="preview-name">{{ file.name }}</span>
+                </div>
+              </div>
+
+              <div class="upload-error" *ngIf="uploadError">
+                ❌ {{ uploadError }}
+              </div>
+            </div>
+
+            <div class="error-banner" *ngIf="formError">
+              ❌ {{ formError }}
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-secondary" (click)="cancelForm()">Cancel</button>
+              <button type="submit" class="btn-primary" [disabled]="productForm.invalid || isSubmitting">
+                {{ isSubmitting ? 'Saving...' : (editingProduct ? 'Update Product' : 'Create Product') }}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row animate-fade-in-up">
+          <div class="stat-card">
+            <span class="stat-icon">📦</span>
+            <div>
+              <span class="stat-value">{{ products.length }}</span>
+              <span class="stat-label">Products</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">💰</span>
+            <div>
+              <span class="stat-value">${{ totalValue.toFixed(2) }}</span>
+              <span class="stat-label">Total Value</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">📊</span>
+            <div>
+              <span class="stat-value">{{ totalItems }}</span>
+              <span class="stat-label">Total Items</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Products Table -->
+        <div class="products-table-card animate-fade-in-up" *ngIf="products.length > 0">
+          <div class="table-header">
+            <h2>Your Products</h2>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Price</th>
+                  <th>Qty</th>
+                  <th>Images</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let product of products" class="animate-slide-in">
+                  <td>
+                    <div class="product-cell">
+                      <div class="product-thumb" *ngIf="hasImages(product)">
+                        <img [src]="getImageUrl(product.imageUrls[0])" [alt]="product.name" (error)="onImageError($event)">
+                      </div>
+                      <div class="product-thumb placeholder" *ngIf="!hasImages(product)">📦</div>
+                      <div>
+                        <div class="product-cell-name">{{ product.name }}</div>
+                        <div class="product-cell-desc">{{ product.description | slice:0:60 }}...</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="price-cell">${{ product.price.toFixed(2) }}</td>
+                  <td>{{ product.quantity }}</td>
+                  <td>{{ getImageCount(product) }}</td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn-icon edit" (click)="editProduct(product)" title="Edit">✏️</button>
+                      <button class="btn-icon delete" (click)="confirmDelete(product)" title="Delete">🗑️</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="empty-state animate-fade-in" *ngIf="products.length === 0 && !isLoading">
+          <div class="empty-icon">📦</div>
+          <h2>No Products Yet</h2>
+          <p>Create your first product to start selling!</p>
+          <button class="btn-primary" (click)="showForm = true" style="margin-top: 20px">
+            + Create Product
+          </button>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div class="modal-overlay" *ngIf="deleteConfirm" (click)="deleteConfirm = null">
+          <div class="modal-content animate-fade-in-up" (click)="$event.stopPropagation()">
+            <h3>Delete Product</h3>
+            <p>Are you sure you want to delete "{{ deleteConfirm.name }}"? This action cannot be undone.</p>
+            <div class="modal-actions">
+              <button class="btn-secondary" (click)="deleteConfirm = null">Cancel</button>
+              <button class="btn-danger" (click)="deleteProduct(deleteConfirm.id)">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>

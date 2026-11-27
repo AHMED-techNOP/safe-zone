@@ -1,0 +1,61 @@
+<div class="media-page">
+      <div class="container">
+        <div class="page-header animate-fade-in-up">
+          <div>
+            <h1 class="gradient-text">Media Manager</h1>
+            <p class="page-subtitle">Upload and manage images for your products</p>
+          </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="upload-section animate-fade-in-up">
+          <div class="upload-zone" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+               (drop)="onDrop($event)" (click)="fileInput.click()" [class.drag-over]="isDragOver">
+            <input #fileInput type="file" accept="image/*" (change)="onFileSelect($event)" hidden multiple>
+            <div class="upload-content">
+              <span class="upload-icon">📸</span>
+              <h3>Upload Images</h3>
+              <p>Drag & drop or click to upload</p>
+              <p class="upload-hint">Max 2MB per file • JPEG, PNG, GIF, WebP, BMP</p>
+            </div>
+          </div>
+
+          <div class="upload-error" *ngIf="uploadError">
+            ❌ {{ uploadError }}
+          </div>
+
+          <div class="upload-success" *ngIf="uploadSuccess">
+            ✅ {{ uploadSuccess }}
+          </div>
+
+          <div class="uploading-progress" *ngIf="isUploading">
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width]="uploadProgress + '%'"></div>
+            </div>
+            <p>Uploading... {{ uploadProgress }}%</p>
+          </div>
+        </div>
+
+        <!-- Media Grid -->
+        <div class="media-grid animate-fade-in-up" *ngIf="mediaItems.length > 0">
+          <div class="media-card" *ngFor="let item of mediaItems; let i = index" [style.animation-delay]="(i * 0.05) + 's'">
+            <div class="media-image">
+              <img [src]="getImageUrl(item.id)" [alt]="item.originalFilename" (error)="onImageError($event)">
+            </div>
+            <div class="media-info">
+              <span class="media-name">{{ item.originalFilename }}</span>
+              <span class="media-size">{{ formatSize(item.size) }}</span>
+            <div class="card-actions">
+              <button class="btn-icon download" (click)="downloadImage(item.id, item.originalFilename)" title="Download">⬇️</button>
+              <button class="btn-icon delete" (click)="deleteImage(item.id)" title="Delete">🗑️</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state animate-fade-in" *ngIf="mediaItems.length === 0 && !isLoading">
+          <div class="empty-icon">🖼️</div>
+          <h2>No Media Yet</h2>
+          <p>Upload your first image to get started!</p>
+        </div>
+      </div>
+    </div>

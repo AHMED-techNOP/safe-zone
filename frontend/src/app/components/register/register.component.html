@@ -1,0 +1,84 @@
+<div class="auth-page">
+  <div class="auth-container animate-fade-in-up">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <mat-icon class="logo-mat-icon">storefront</mat-icon>
+      </div>
+      <h1 class="gradient-text">Create Account</h1>
+      <p>Join the marketplace today</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="mat-field-full">
+          <mat-label>Full Name</mat-label>
+          <input matInput formControlName="name" placeholder="Your full name" autocomplete="name">
+          <mat-icon matPrefix>badge</mat-icon>
+          <mat-error *ngIf="registerForm.get('name')?.hasError('required')">Name is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="mat-field-full">
+          <mat-label>Username</mat-label>
+          <input matInput formControlName="username" placeholder="Choose a username" autocomplete="username">
+          <mat-icon matPrefix>alternate_email</mat-icon>
+          <mat-error *ngIf="registerForm.get('username')?.hasError('required')">Username is required</mat-error>
+          <mat-error *ngIf="registerForm.get('username')?.hasError('minlength')">At least 3 characters</mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="mat-field-full">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" placeholder="your@email.com" autocomplete="email">
+        <mat-icon matPrefix>mail_outline</mat-icon>
+        <mat-error *ngIf="registerForm.get('email')?.hasError('required')">Email is required</mat-error>
+        <mat-error *ngIf="registerForm.get('email')?.hasError('email')">Enter a valid email</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="mat-field-full">
+        <mat-label>Password</mat-label>
+        <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" placeholder="Min. 6 characters" autocomplete="new-password">
+        <mat-icon matPrefix>lock_outline</mat-icon>
+        <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
+          <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="registerForm.get('password')?.hasError('required')">Password is required</mat-error>
+        <mat-error *ngIf="registerForm.get('password')?.hasError('minlength')">Minimum 6 characters</mat-error>
+      </mat-form-field>
+
+      <!-- Role Toggle -->
+      <div class="role-section">
+        <label class="role-label">I want to</label>
+        <mat-button-toggle-group formControlName="role" class="role-toggle-group">
+          <mat-button-toggle value="CLIENT" class="role-toggle">
+            <mat-icon>shopping_bag</mat-icon>
+            <span>Browse &amp; Buy</span>
+          </mat-button-toggle>
+          <mat-button-toggle value="SELLER" class="role-toggle">
+            <mat-icon>store</mat-icon>
+            <span>Sell Products</span>
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
+      <div class="error-banner" *ngIf="errorMessage">
+        <mat-icon>error_outline</mat-icon>
+        {{ errorMessage }}
+      </div>
+
+      <button mat-raised-button color="primary" type="submit" class="submit-btn" [disabled]="registerForm.invalid || isLoading">
+        <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
+        <span *ngIf="!isLoading">Create Account</span>
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Already have an account? <a routerLink="/login">Sign In</a>
+    </p>
+  </div>
+
+  <div class="auth-decoration">
+    <div class="decoration-circle c1"></div>
+    <div class="decoration-circle c2"></div>
+  </div>
+</div>

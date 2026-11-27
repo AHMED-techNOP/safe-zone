@@ -1,0 +1,113 @@
+<!-- 404 / Not Found -->
+<app-not-found
+  *ngIf="notFound"
+  [code]="404"
+  title="Product Not Found"
+  message="This product doesn't exist or may have been removed.">
+</app-not-found>
+
+<!-- General Error -->
+<div class="error-banner animate-fade-in" *ngIf="errorMessage && !notFound">
+  <mat-icon>error_outline</mat-icon>
+  <span>{{ errorMessage }}</span>
+  <button mat-button routerLink="/products">Browse Products</button>
+</div>
+
+<!-- Loading Spinner -->
+<div class="loading-center" *ngIf="isLoading">
+  <mat-spinner diameter="56"></mat-spinner>
+  <p class="loading-text">Loading product...</p>
+</div>
+
+<!-- Product Content -->
+<div class="detail-page" *ngIf="product && !isLoading">
+  <div class="container">
+    <a routerLink="/products" class="back-link animate-fade-in">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Marketplace
+    </a>
+
+    <div class="detail-card animate-fade-in-up">
+      <div class="detail-layout">
+
+        <!-- Image Gallery -->
+        <div class="image-section">
+          <div class="main-image">
+            <img *ngIf="selectedImage"
+                 [src]="getImageUrl(selectedImage)"
+                 [alt]="product.name"
+                 (error)="onImageError($event)">
+            <div class="image-placeholder" *ngIf="!selectedImage">
+              <mat-icon>image_not_supported</mat-icon>
+            </div>
+            <button mat-fab
+                    color="primary"
+                    class="download-fab"
+                    *ngIf="selectedImage"
+                    (click)="downloadSelectedImage()"
+                    matTooltip="Download image">
+              <mat-icon>download</mat-icon>
+            </button>
+          </div>
+
+          <div class="image-thumbs" *ngIf="product.imageUrls && product.imageUrls.length > 1">
+            <button
+              *ngFor="let imgId of product.imageUrls"
+              class="thumb"
+              [class.active]="selectedImage === imgId"
+              (click)="selectImage(imgId)">
+              <img [src]="getImageUrl(imgId)" [alt]="product.name" (error)="onThumbError($event)">
+            </button>
+          </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="info-section">
+          <div class="product-status">
+            <mat-chip-set>
+              <mat-chip *ngIf="product.quantity > 0" class="chip-in-stock">
+                <mat-icon matChipAvatar>check_circle</mat-icon>
+                In Stock
+              </mat-chip>
+              <mat-chip *ngIf="product.quantity === 0" class="chip-out">
+                <mat-icon matChipAvatar>cancel</mat-icon>
+                Out of Stock
+              </mat-chip>
+            </mat-chip-set>
+          </div>
+
+          <h1 class="product-title">{{ product.name }}</h1>
+
+          <div class="price-row">
+            <span class="product-price gradient-text">${{ product.price.toFixed(2) }}</span>
+            <span class="product-qty">{{ product.quantity }} available</span>
+          </div>
+
+          <mat-divider class="section-divider"></mat-divider>
+
+          <div class="product-description">
+            <h3>Description</h3>
+            <p>{{ product.description }}</p>
+          </div>
+
+          <mat-divider class="section-divider"></mat-divider>
+
+          <div class="product-meta">
+            <div class="meta-item">
+              <span class="meta-label">Listed</span>
+              <span class="meta-value">{{ formatDate(product.createdAt) }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Updated</span>
+              <span class="meta-value">{{ formatDate(product.updatedAt) }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Images</span>
+              <span class="meta-value">{{ product.imageUrls.length || 0 }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

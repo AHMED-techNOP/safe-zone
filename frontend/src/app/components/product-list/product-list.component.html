@@ -1,0 +1,50 @@
+<div class="products-page">
+  <div class="container">
+    <div class="page-header animate-fade-in-up">
+      <h1 class="gradient-text">Marketplace</h1>
+    </div>
+
+    <div class="products-grid" *ngIf="products.length > 0">
+      <a class="product-card animate-fade-in-up" *ngFor="let product of products; let i = index"
+           [style.animation-delay]="(i * 0.05) + 's'"
+           [routerLink]="['/products', product.id]">
+        <div class="product-image">
+          <img *ngIf="product.imageUrls && product.imageUrls.length > 0"
+               [src]="getImageUrl(product.imageUrls[0])"
+               [alt]="product.name"
+               (error)="onImageError($event)">
+          <div class="product-image-placeholder" *ngIf="!product.imageUrls || product.imageUrls.length === 0">
+            📦
+          </div>
+          <div class="product-badge" *ngIf="product.quantity > 0">In Stock</div>
+          <div class="product-badge out-of-stock" *ngIf="product.quantity === 0">Out of Stock</div>
+        </div>
+        <div class="product-info">
+          <h3 class="product-name">{{ product.name }}</h3>
+          <p class="product-description">{{ product.description }}</p>
+          <div class="product-footer">
+            <span class="product-price">${{ product.price.toFixed(2) }}</span>
+            <span class="product-quantity">{{ product.quantity }} available</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="empty-state animate-fade-in" *ngIf="products.length === 0 && !isLoading">
+      <div class="empty-icon">🛒</div>
+      <h2>No Products Yet</h2>
+      <p>The marketplace is empty. Check back soon!</p>
+    </div>
+
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="loading-card" *ngFor="let i of [1,2,3,4,5,6]">
+        <div class="skeleton skeleton-image"></div>
+        <div class="skeleton-content">
+          <div class="skeleton skeleton-title"></div>
+          <div class="skeleton skeleton-text"></div>
+          <div class="skeleton skeleton-price"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
