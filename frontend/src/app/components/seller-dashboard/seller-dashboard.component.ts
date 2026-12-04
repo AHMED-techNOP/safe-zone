@@ -222,8 +222,7 @@ export class SellerDashboardComponent implements OnInit {
 
   addFiles(files: FileList) {
     this.uploadError = '';
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
+    for (const file of Array.from(files)) {
       const validation = this.mediaService.validateFile(file);
       if (!validation.valid) {
         this.uploadError = validation.error || 'Invalid file';

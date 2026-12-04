@@ -1,0 +1,14 @@
+# SonarQube local secrets & scanner artifacts
+sonarqube/.env
+.scannerwork/
+**/coverage/
+**/test-results/
+
+# Build & IDE artifacts
+**/target/
+frontend/dist/
+frontend/.angular/
+frontend/node_modules/
+.DS_Store
+*.log
+

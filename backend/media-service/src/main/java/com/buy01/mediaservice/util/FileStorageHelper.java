@@ -19,7 +19,7 @@ import java.util.UUID;
  */
 public final class FileStorageHelper {
 
-    private static final long MAX_BYTES = 2 * 1024 * 1024; // 2 MB
+    private static final long MAX_BYTES = 2L * 1024 * 1024; // 2 MB
 
     private static final List<String> PERMITTED_CONTENT_TYPES = Arrays.asList(
             "image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml", "image/bmp"
@@ -101,7 +101,7 @@ public final class FileStorageHelper {
      */
     public static String sanitize(String filename) {
         if (filename == null) return "upload";
-        return filename.replaceAll("[/\\\\]", "_").replaceAll("\\.\\.", "_");
+        return filename.replaceAll("[/\\\\]", "_").replace("..", "_");
     }
 
     // ─── Private Helpers ────────────────────────────────────────────────────────

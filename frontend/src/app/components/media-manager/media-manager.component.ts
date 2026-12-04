@@ -76,8 +76,9 @@ export class MediaManagerComponent implements OnInit {
     this.uploadError = '';
     this.uploadSuccess = '';
 
-    for (let i = 0; i < files.length; i++) {
-      const validation = this.mediaService.validateFile(files[i]);
+    const fileList = Array.from(files);
+    for (const file of fileList) {
+      const validation = this.mediaService.validateFile(file);
       if (!validation.valid) {
         this.uploadError = validation.error || 'Invalid file';
         this.toastService.error(this.uploadError);
@@ -88,10 +89,10 @@ export class MediaManagerComponent implements OnInit {
     this.isUploading = true;
     this.uploadProgress = 0;
     let completed = 0;
-    const total = files.length;
+    const total = fileList.length;
 
-    for (let i = 0; i < files.length; i++) {
-      this.mediaService.uploadImage(files[i]).subscribe({
+    for (const file of fileList) {
+      this.mediaService.uploadImage(file).subscribe({
         next: () => {
           completed++;
           this.uploadProgress = Math.round((completed / total) * 100);

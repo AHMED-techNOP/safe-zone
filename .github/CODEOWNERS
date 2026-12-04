@@ -1,0 +1,15 @@
+# Mandatory Code Owners for PR Review & Approval
+* @AHMED-techNOP
+
+# Backend Microservices
+/backend/ @AHMED-techNOP
+
+# Frontend Application
+/frontend/ @AHMED-techNOP
+
+# CI/CD & SonarQube Configuration
+/sonarqube/ @AHMED-techNOP
+/.github/ @AHMED-techNOP
+/Jenkinsfile @AHMED-techNOP
+/sonar-project.properties @AHMED-techNOP
+

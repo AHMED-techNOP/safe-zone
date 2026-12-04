@@ -45,7 +45,7 @@ public class UserService {
         publishUserRegisteredEvent(savedUser);
 
         String token = jwtUtil.generateToken(savedUser.getId(), savedUser.getUsername(), savedUser.getRole().name());
-        return buildAuthResponse(savedUser, token);
+        return buildAuthResponse(token);
     }
 
     public AuthResponse login(LoginRequest request) {
@@ -57,7 +57,7 @@ public class UserService {
         }
 
         String token = jwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole().name());
-        return buildAuthResponse(user, token);
+        return buildAuthResponse(token);
     }
 
     public UserResponse getProfile(String userId) {
@@ -137,7 +137,7 @@ public class UserService {
         }
     }
 
-    private AuthResponse buildAuthResponse(User user, String token) {
+    private AuthResponse buildAuthResponse(String token) {
         return AuthResponse.builder()
                 .token(token)
                 .build();

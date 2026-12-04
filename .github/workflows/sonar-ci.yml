@@ -1,0 +1,68 @@
+name: SafeZone CI & SonarQube Analysis
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+  schedule:
+    # Continuous monitoring: daily scan at 02:00 UTC
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  build-test-and-sonar:
+    name: Build, Test & SonarQube Quality Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Full git history for SonarQube blame & new-code detection
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build & Test Backend Microservices (with JaCoCo coverage)
+        run: mvn -B -f backend/pom.xml test
+
+      - name: Install Frontend Dependencies & Run Tests (with LCOV coverage)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run test:ci
+
+      - name: Locate Lombok JAR for SonarJava
+        id: lombok
+        run: |
+          LOMBOK_JAR=$(find "${HOME}/.m2/repository/org/projectlombok/lombok" -name "lombok-*.jar" ! -name "*-sources.jar" ! -name "*-javadoc.jar" | head -n 1 || true)
+          if [ -n "${LOMBOK_JAR}" ]; then
+            echo "args=-Dsonar.java.libraries=${LOMBOK_JAR}" >> "$GITHUB_OUTPUT"
+          else
+            echo "args=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: SonarQube Scan & Enforce Quality Gate
+        if: ${{ secrets.SONAR_HOST_URL != '' && secrets.SONAR_TOKEN != '' }}
+        uses: SonarSource/sonarqube-scan-action@v4
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        with:
+          args: >
+            ${{ steps.lombok.outputs.args }}
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
+

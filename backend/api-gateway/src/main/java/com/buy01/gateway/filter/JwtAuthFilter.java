@@ -74,7 +74,7 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
             if ("/api/products".equals(path) || path.matches("^/api/products/[a-zA-Z0-9_-]+$")) {
                 return true;
             }
-            // Individual image serving: /api/media/images/{id}
+            // Allow public GET requests for uploaded image assets
             if (path.matches("^/api/media/images/[a-zA-Z0-9_-]+$")) {
                 return true;
             }

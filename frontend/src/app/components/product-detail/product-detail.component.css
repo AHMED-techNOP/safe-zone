@@ -70,23 +70,7 @@
   padding: 32px 0 80px;
 }
 
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text-secondary);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 500;
-      margin-bottom: 24px;
-      transition: color 0.2s ease;
-
-      &:hover {
-        color: var(--primary-light);
-      }
-    }
-
-    .detail-card {
+.detail-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
@@ -270,7 +254,6 @@
 
     .product-description {
       h3 {
-        font-size: 1rem;
         font-weight: 700;
         margin-bottom: 12px;
         color: var(--text-secondary);

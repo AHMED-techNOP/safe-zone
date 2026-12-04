@@ -25,6 +25,8 @@ pipeline {
         BACKEND_DIR = 'backend'
         FRONTEND_DIR = 'frontend'
         CHROME_BIN = '/usr/bin/chromium'
+        SONAR_HOST_URL = 'http://host.docker.internal:9000'
+        SONAR_PROJECT_KEY = 'safe-zone-buy01'
     }
 
     stages {
@@ -163,6 +165,37 @@ pipeline {
                             junit testResults: 'frontend/test-results/*.xml', allowEmptyResults: true
                         }
                     }
+                }
+            }
+        }
+
+        // =================================================================
+        // STAGE 4.5: Static Code Analysis & Quality Gate (SonarQube)
+        // =================================================================
+        stage('SonarQube Analysis & Quality Gate') {
+            steps {
+                echo "Running SonarQube static analysis and enforcing Quality Gate..."
+                withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
+                    sh '''
+                        LOMBOK_JAR=$(find "${HOME}/.m2/repository/org/projectlombok/lombok" -name "lombok-*.jar" ! -name "*-sources.jar" ! -name "*-javadoc.jar" 2>/dev/null | head -n 1 || true)
+                        LOMBOK_OPT=""
+                        M2_MOUNT=""
+                        if [ -n "${LOMBOK_JAR}" ]; then
+                          LOMBOK_REL="${LOMBOK_JAR#"${HOME}/.m2/"}"
+                          M2_MOUNT="-v ${HOME}/.m2:/opt/m2:ro"
+                          LOMBOK_OPT="-Dsonar.java.libraries=/opt/m2/${LOMBOK_REL}"
+                        fi
+                        docker run --rm \
+                          --add-host=host.docker.internal:host-gateway \
+                          -e SONAR_HOST_URL="${SONAR_HOST_URL}" \
+                          -e SONAR_TOKEN="${SONAR_TOKEN}" \
+                          -v "${WORKSPACE}:/usr/src" \
+                          ${M2_MOUNT} \
+                          sonarsource/sonar-scanner-cli:latest \
+                          ${LOMBOK_OPT} \
+                          -Dsonar.qualitygate.wait=true \
+                          -Dsonar.qualitygate.timeout=300
+                    '''
                 }
             }
         }
